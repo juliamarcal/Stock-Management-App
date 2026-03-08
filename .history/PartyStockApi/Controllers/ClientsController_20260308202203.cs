@@ -1,0 +1,71 @@
+using System;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using PartyStockApi.Data;
+using PartyStockApi.Models;
+
+
+[ApiController]
+[Route("api/clients")]
+public class ClientsController : ControllerBase
+{
+    private readonly AppDbContext _context;
+
+    public ClientsController(AppDbContext context)
+    {
+        _context = context;
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<Client>> CreateClient(Client client)
+    {
+        _context.Clients.Add(client);
+
+        await _context.SaveChangesAsync();
+
+        return CreatedAtAction(nameof(GetClient), new { id = client.Id }, client);
+    }
+
+    [HttpGet("{id}")]
+    public async Task<ActionResult<Client>> GetClient(int id)
+    {
+        var client = await _context.Clients.FindAsync(id);
+        if (client == null) return NotFound("Cliente não encontrado.");
+
+        return Ok(client);
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<List<Client>>> GetClients()
+    {
+        return await _context.Clients.ToListAsync();
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteClient(int id)
+    {
+        var client = await _context.Clients.FindAsync(id);
+
+        if (client == null) return NotFound("Cliente não encontrado");
+
+        _context.Clients.Remove(client);
+        await _context.SaveChangesAsync();
+
+        return NoContent();
+    }
+
+    [HttpPatch("{id}")]
+    public async Task<ActionResult<Client>> UpdateClient(int id, Client updatedClient)
+    {
+        var client = await _context.Clients.FindAsync(id);
+        if(client == null) return NotFound("Cliente não encontrado");
+
+        if(updatedClient.Name != null) client.Name = updatedClient.Name;
+        if(updatedClient.Phone != null) client.Phone = updatedClient.Phone;
+        if(updatedClient.Notes != Notes) client.Notes = updatedClient.Notes;
+
+        await _context.SaveChangesAsync(); 
+        
+        return Ok();
+    }
+}

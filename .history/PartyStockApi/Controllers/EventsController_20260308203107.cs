@@ -1,0 +1,71 @@
+using System;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using PartyStockApi.Data;
+using PartyStockApi.Models;
+
+
+[ApiController]
+[Route("api/events")]
+public class EventsController : ControllerBase
+{
+    private readonly AppDbContext _context;
+
+    public EventsController(AppDbContext context)
+    {
+        _context = context;
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<Event>> CreateEvent(Event newEvent)
+    {
+        _context.Events.Add(newEvent);
+
+        await _context.SaveChangesAsync();
+
+        return CreatedAtAction(nameof(GetEvent), new { id = newEvent.Id }, newEvent);
+    }
+
+    [HttpGet("{id}")]
+    public async Task<ActionResult<Event>> GetEvent(int id)
+    {
+        var eventObj = await _context.Events.FindAsync(id);
+        if (client == null) return NotFound("Evente não encontrado.");
+
+        return Ok(client);
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<List<Event>>> GetEvents()
+    {
+        return await _context.Events.ToListAsync();
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteEvent(int id)
+    {
+        var client = await _context.Events.FindAsync(id);
+
+        if (client == null) return NotFound("Evente não encontrado");
+
+        _context.Events.Remove(client);
+        await _context.SaveChangesAsync();
+
+        return NoContent();
+    }
+
+    [HttpPatch("{id}")]
+    public async Task<ActionResult<Event>> UpdateEvent(int id, Event updatedEvent)
+    {
+        var client = await _context.Events.FindAsync(id);
+        if(client == null) return NotFound("Evente não encontrado");
+
+        if(updatedEvent.Name != null) client.Name = updatedEvent.Name;
+        if(updatedEvent.Phone != null) client.Phone = updatedEvent.Phone;
+        if(updatedEvent.Notes != null) client.Notes = updatedEvent.Notes;
+
+        await _context.SaveChangesAsync(); 
+        
+        return Ok();
+    }
+}
